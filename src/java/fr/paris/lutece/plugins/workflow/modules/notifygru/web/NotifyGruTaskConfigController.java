@@ -97,9 +97,6 @@ public class NotifyGruTaskConfigController
     private static final String MARK_WEBAPP_URL = "webapp_url";
     private static final String MARK_MAILING_PATTERN = "mailing_pattern";
 
-    // Messages
-    private static final String MESSAGE_GENERIC_STATUS_CHOOSE = "module.workflow.notifygru.task_notify_gru_config.label_generic_status_choose";
-
     // Parameters
     private static final String PARAMETER_APPLY = "apply";
 
@@ -243,18 +240,6 @@ public class NotifyGruTaskConfigController
     }
 
     /**
-     * Tells if a generic status can be sent in the demand. The notification store ignores the ids lower than 1, so UNDEFINED cannot be chosen.
-     * 
-     * @param status
-     *            the generic status, can be {@code null}
-     * @return {@code true} if the status can be sent, {@code false} otherwise
-     */
-    private static boolean isSendable( EnumGenericStatus status )
-    {
-        return status != null && status.getStatusId( ) > 0;
-    }
-
-    /**
      * Finds the action contained in the specified request
      * 
      * @param request
@@ -369,20 +354,15 @@ public class NotifyGruTaskConfigController
         }
 
         /**
-         * Fills the model with the generic statuses of the demand. The first item asks to choose one: a task saved before the generic status existed
-         * has none.
+         * Fills the model with the generic statuses of the demand
          */
         private void fillModelWithGenericStatus( )
         {
             ReferenceList listGenericStatus = new ReferenceList( );
-            listGenericStatus.addItem( StringUtils.EMPTY, I18nService.getLocalizedString( MESSAGE_GENERIC_STATUS_CHOOSE, _request.getLocale( ) ) );
 
             for ( EnumGenericStatus status : EnumGenericStatus.values( ) )
             {
-                if ( isSendable( status ) )
-                {
-                    listGenericStatus.addItem( String.valueOf( status.getStatusId( ) ), I18nService.getLocalizedString( status.getLabel( ), _request.getLocale( ) ) );
-                }
+                listGenericStatus.addItem( String.valueOf( status.getStatusId( ) ), I18nService.getLocalizedString( status.getLabel( ), _request.getLocale( ) ) );
             }
 
             _model.put( Constants.MARK_LIST_GENERIC_STATUS, listGenericStatus );
@@ -770,14 +750,13 @@ public class NotifyGruTaskConfigController
         /**
          * Finds the generic status chosen in the request
          * 
-         * @return the generic status, or {@code null} if there is none or if it cannot be sent
+         * @return the generic status, or {@code null} if there is none or if it is unknown
          */
         private EnumGenericStatus findGenericStatus( )
         {
             int nGenericStatusId = NumberUtils.toInt( _request.getParameter( Constants.PARAMETER_GENERIC_STATUS ), 0 );
-            EnumGenericStatus status = EnumGenericStatus.getByStatusId( nGenericStatusId );
 
-            return isSendable( status ) ? status : null;
+            return EnumGenericStatus.getByStatusId( nGenericStatusId );
         }
 
         /**
